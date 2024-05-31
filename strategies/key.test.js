@@ -16,10 +16,12 @@ const { describe, it, beforeEach, afterEach, mock } = require('node:test'),
   });
 
 describe('key strategy', () => {
-  const original = process.env.CLAY_ACCESS_KEY;
+  const original = process.env.CLAY_ACCESS_KEY,
+    originalPrevious = process.env.PREVIOUS_CLAY_ACCESS_KEY;
 
   beforeEach(() => {
     process.env.CLAY_ACCESS_KEY = '123';
+    delete process.env.PREVIOUS_CLAY_ACCESS_KEY;
   });
 
   afterEach(() => {
@@ -28,11 +30,24 @@ describe('key strategy', () => {
     } else {
       process.env.CLAY_ACCESS_KEY = original;
     }
+
+    if (originalPrevious === undefined) {
+      delete process.env.PREVIOUS_CLAY_ACCESS_KEY;
+    } else {
+      process.env.PREVIOUS_CLAY_ACCESS_KEY = originalPrevious;
+    }
   });
 
   describe('apiCallback', () => {
     it('lets in the key that is CLAY_ACCESS_KEY, as an admin', async () => {
       assert.deepEqual(await call('123'), [null, { provider: 'apikey', auth: 'admin' }]);
+    });
+
+    it('lets in the key that is PREVIOUS_CLAY_ACCESS_KEY too, as an admin', async () => {
+      process.env.PREVIOUS_CLAY_ACCESS_KEY = '789';
+      assert.deepEqual(await call('789'), [null, { provider: 'apikey', auth: 'admin' }]);
+      assert.deepEqual(await call('123'), [null, { provider: 'apikey', auth: 'admin' }]);
+      assert.equal((await call('456'))[1], false);
     });
 
     it('does not let in another key', async () => {

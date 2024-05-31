@@ -21,7 +21,7 @@ function safeEqual(a, b) {
  * @param {function} done
  */
 function apiCallback(apikey, done) {
-  if (safeEqual(apikey, process.env.CLAY_ACCESS_KEY)) {
+  if (safeEqual(apikey, process.env.CLAY_ACCESS_KEY) || safeEqual(apikey, process.env.PREVIOUS_CLAY_ACCESS_KEY)) {
     // If we're using an API Key then we're assuming the user is
     // has admin privileges by defining the auth level in the next line
     done(null, { provider: 'apikey', auth: 'admin' });
@@ -70,7 +70,7 @@ class APIKeyStrategy extends passport.Strategy {
 
 /**
  * api key strategy
- * matches against the CLAY_ACCESS_KEY env variable
+ * matches against the CLAY_ACCESS_KEY env variable, and PREVIOUS_CLAY_ACCESS_KEY while keys are rotated
  * @param {object} site
  */
 function createAPIKeyStrategy() {
